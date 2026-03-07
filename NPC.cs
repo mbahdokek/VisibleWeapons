@@ -23,7 +23,8 @@ namespace VisibleWpn
         private static DateTime npcCleanupTimer = DateTime.Now;
         private static Vector3 gunShaped = Vector3.Zero;
 
-        // Honestly, hate this whole NPC things, full of uncertainty, not optimized. I don't care!!
+        // Honestly, hate this NPC things, full of uncertainty, optimization-hell
+        // Don't even try to rearangge things, it will break (race condition n shit)
 
         public NPC()
         {
@@ -64,8 +65,8 @@ namespace VisibleWpn
                 if (npcSides == 1 || npcSides == 3)
                 {
                     var wpnFilter = useNPCSlots ? swapSidearms.Select(n => Utils.GetWeaponHashFromDisplayName(n)) : Main.Sidearms.Cast<WeaponHash>();
-                    PostInitNPC(npc, lastSidearm, propSidearm, wpnFilter, Bone.SkelPelvis, hipR_Pos_NPC, hipR_Rot_NPC, new[] { WeaponGroup.Pistol });
-                    InitNPC(npc, lastSidearm, propSidearm, wpnFilter, Bone.SkelPelvis, hipR_Pos_NPC, hipR_Rot_NPC, new[] { WeaponGroup.Pistol });
+                    UpdateNPC(npc, lastSidearm, propSidearm, wpnFilter, Bone.SkelPelvis, hipR_Pos_NPC, hipR_Rot_NPC, new[] { WeaponGroup.Pistol });
+                    InitializeNPC(npc, lastSidearm, propSidearm, wpnFilter, Bone.SkelPelvis, hipR_Pos_NPC, hipR_Rot_NPC, new[] { WeaponGroup.Pistol });
                 }
 
                 if (npcBackOrFront == 1)
@@ -94,20 +95,20 @@ namespace VisibleWpn
                     else swapLists = null;
 
                     wpnFilter = useNPCSlots ? swapLists.Select(n => Utils.GetWeaponHashFromDisplayName(n)) : Main.MainGuns.Cast<WeaponHash>();
-                    PostInitNPC(npc, lastMainGun, propMainGun, wpnFilter, Bone.SkelSpine3, backOrFrontPos, backOrFrontRot, Utils.MainWpnGroup);
-                    InitNPC(npc, lastMainGun, propMainGun, wpnFilter, Bone.SkelSpine3, backOrFrontPos, backOrFrontRot, Utils.MainWpnGroup);
+                    UpdateNPC(npc, lastMainGun, propMainGun, wpnFilter, Bone.SkelSpine3, backOrFrontPos, backOrFrontRot, Utils.MainWpnGroup);
+                    InitializeNPC(npc, lastMainGun, propMainGun, wpnFilter, Bone.SkelSpine3, backOrFrontPos, backOrFrontRot, Utils.MainWpnGroup);
                 }
 
                 if (npcSides == 2 || npcSides == 3)
                 {
                     var wpnFilter = useNPCSlots ? swapMelees.Concat(swapMiscItems).Select(n => Utils.GetWeaponHashFromDisplayName(n)) : miscGroup.Cast<WeaponHash>();
-                    PostInitNPC(npc, lastMisc, propMisc, wpnFilter, Bone.SkelPelvis, hipL_Pos_NPC, hipL_Rot_NPC, Utils.HipLGroup);
-                    InitNPC(npc, lastMisc, propMisc, wpnFilter, Bone.SkelPelvis, hipL_Pos_NPC, hipL_Rot_NPC, Utils.HipLGroup);
+                    UpdateNPC(npc, lastMisc, propMisc, wpnFilter, Bone.SkelPelvis, hipL_Pos_NPC, hipL_Rot_NPC, Utils.HipLGroup);
+                    InitializeNPC(npc, lastMisc, propMisc, wpnFilter, Bone.SkelPelvis, hipL_Pos_NPC, hipL_Rot_NPC, Utils.HipLGroup);
                 }
             }
         }
 
-        private static void InitNPC(Ped npc, Dictionary<Ped, Weapon> npcWeapon, Dictionary<Ped, Prop> npcWpnProp, IEnumerable<WeaponHash> wpnFilter, Bone attachBone, Vector3 position, Vector3 rotation, IEnumerable<WeaponGroup> wpnGroupEnum)
+        private static void InitializeNPC(Ped npc, Dictionary<Ped, Weapon> npcWeapon, Dictionary<Ped, Prop> npcWpnProp, IEnumerable<WeaponHash> wpnFilter, Bone attachBone, Vector3 position, Vector3 rotation, IEnumerable<WeaponGroup> wpnGroupEnum)
         {
             Vector3 gunShaped = Vector3.Zero;
 
@@ -159,7 +160,7 @@ namespace VisibleWpn
             }
         }
 
-        private static void PostInitNPC(Ped npc, Dictionary<Ped, Weapon> npcWeapon, Dictionary<Ped, Prop> npcWpnProp, IEnumerable<WeaponHash> wpnFilter, Bone attachBone, Vector3 position, Vector3 rotation, IEnumerable<WeaponGroup> wpnGroupEnum)
+        private static void UpdateNPC(Ped npc, Dictionary<Ped, Weapon> npcWeapon, Dictionary<Ped, Prop> npcWpnProp, IEnumerable<WeaponHash> wpnFilter, Bone attachBone, Vector3 position, Vector3 rotation, IEnumerable<WeaponGroup> wpnGroupEnum)
         {
             if (npcWeapon.ContainsKey(npc)) //Only execute for NPCs listed in Dict
             {

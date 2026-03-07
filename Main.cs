@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using static VisibleWpn.Config;
 
-//Prop and Gun Hashes must be public static for other mods comms
+//Public Static for External Access (Compatibility with other scripts)
 
 namespace VisibleWpn
 {

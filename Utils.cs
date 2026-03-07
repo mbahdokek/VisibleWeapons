@@ -70,7 +70,7 @@ namespace VisibleWpn
             return stats;
         }
 
-        [StructLayout(LayoutKind.Sequential, Pack = 1)] //ChatGPT :)
+        [StructLayout(LayoutKind.Sequential, Pack = 1)] // Thanks to the leaked game source files
         public struct HudStatValues
         {
             public byte Damage;
